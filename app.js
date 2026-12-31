@@ -188,6 +188,16 @@ if (typeof document !== "undefined") {
     });
   }
 
+  /* ----- upload / link tabs ----- */
+  function showTab(link) {
+    $("tabUpload").classList.toggle("tab-on", !link);
+    $("tabLink").classList.toggle("tab-on", link);
+    $("panelUpload").hidden = link;
+    $("panelLink").hidden = !link;
+  }
+  $("tabUpload").addEventListener("click", () => showTab(false));
+  $("tabLink").addEventListener("click", () => showTab(true));
+
   /* ----- upload ----- */
   els.drop.addEventListener("click", () => els.file.click());
   els.file.addEventListener("change", () => { if (els.file.files[0]) loadFile(els.file.files[0]); });

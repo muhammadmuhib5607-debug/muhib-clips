@@ -108,3 +108,7 @@ footer{text-align:center;color:#94a3c0;padding:8px 0 4px}
   .clip-actions{grid-template-columns:1fr}
 }
 @media (max-width:380px){.clips-grid{grid-template-columns:1fr}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1426;border:1px solid #22304f;border-radius:14px;padding:5px;margin-bottom:14px}
+.tab{border:none;background:transparent;color:#94a3c0;font-size:16px;font-weight:700;padding:12px 8px;border-radius:10px;cursor:pointer}
+.tab-on{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff}
+#panelLink input[type=url]{width:100%}

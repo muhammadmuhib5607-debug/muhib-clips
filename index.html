@@ -32,19 +32,23 @@
 <main>
   <!-- STEP 1 -->
   <section class="card" id="stepUpload">
-    <div class="step-head"><span class="step-num">1</span><h2>Add your video</h2></div>
-    <div class="drop" id="dropZone">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
-      <p class="drop-title">Tap to choose a video</p>
-      <p class="drop-sub">or drop it here &middot; MP4, MOV, WEBM &middot; your video stays on your phone</p>
-      <input type="file" id="fileInput" accept="video/*" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab tab-on" id="tabUpload" type="button">Upload video</button>
+      <button class="tab" id="tabLink" type="button">Paste link</button>
     </div>
-    <div class="or-row"><span>or paste a social media video link</span></div>
-    <div class="link-row">
+    <div id="panelUpload">
+      <div class="drop" id="dropZone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
+        <p class="drop-title">Choose a long video</p>
+        <p class="drop-sub">MP4, MOV, WEBM &middot; stays on your phone</p>
+        <input type="file" id="fileInput" accept="video/*" hidden>
+      </div>
+    </div>
+    <div id="panelLink" hidden>
       <input type="url" id="linkInput" placeholder="YouTube / Instagram / Facebook / TikTok link" inputmode="url">
-      <button class="btn btn-ghost" id="loadLinkBtn">Fetch video</button>
+      <button class="btn btn-main" id="loadLinkBtn" type="button" style="margin-top:10px">Fetch video</button>
+      <p class="hint" id="linkStatus">Paste the link, video downloads here, then clips are made. Only clip videos you own or have permission for.</p>
     </div>
-    <p class="hint" id="linkStatus">The video downloads here first, then clips are made. Only clip videos you own or have permission for.</p>
 
     <div id="videoInfo" class="video-info" hidden>
       <video id="mainVideo" controls playsinline preload="metadata"></video>
@@ -54,7 +58,7 @@
         <div><span class="info-label">Size</span><span class="info-val" id="infoSize">—</span></div>
         <div><span class="info-label">Quality</span><span class="info-val" id="infoRes">—</span></div>
       </div>
-      <h3 class="mini-head">How many clips can this video make?</h3>
+      <h3 class="mini-head">Clips this video can make</h3>
       <div class="possible-grid" id="possibleGrid"></div>
       <p class="hint" id="possibleNote"></p>
     </div>
@@ -62,104 +66,20 @@
 
   <!-- STEP 2 -->
   <section class="card" id="stepSettings">
-    <div class="step-head"><span class="step-num">2</span><h2>Clip settings</h2></div>
-
-    <label class="field-label">Quick preset</label>
+    <div class="step-head"><span class="step-num">2</span><h2>Make clips</h2></div>
+    <label class="field-label">One clip length</label>
     <div class="chip-row" id="presetRow">
-      <button class="chip" data-preset="15">Quick 15s</button>
-      <button class="chip chip-on" data-preset="30">Viral 30s</button>
-      <button class="chip" data-preset="45">Reels 45s</button>
-      <button class="chip" data-preset="60">Story 60s</button>
+      <button class="chip" data-preset="15">15s</button>
+      <button class="chip chip-on" data-preset="30">30s Viral</button>
+      <button class="chip" data-preset="45">45s Reels</button>
+      <button class="chip" data-preset="60">60s</button>
     </div>
-
-    <div class="slider-block">
-      <div class="slider-head"><label for="clipLen">One clip length</label><span class="slider-val" id="clipLenVal">30 sec</span></div>
-      <input type="range" id="clipLen" min="10" max="90" step="5" value="30">
-    </div>
-
     <div class="slider-block">
       <div class="slider-head"><label for="clipCount">How many clips</label><span class="slider-val" id="clipCountVal">10 clips</span></div>
       <input type="range" id="clipCount" min="1" max="20" step="1" value="10">
       <p class="hint" id="clipCountHint">Add a video first — the maximum updates from its duration.</p>
     </div>
-
-    <label class="field-label">Clip style</label>
-    <div class="chip-row" id="modeRow">
-      <button class="chip chip-on" data-mode="smart">Smart AI moments</button>
-      <button class="chip" data-mode="energy">High energy</button>
-      <button class="chip" data-mode="scene">Scene change</button>
-      <button class="chip" data-mode="even">Even split</button>
-    </div>
-
-    <div class="two-col">
-      <div>
-        <label class="field-label" for="formatSel">Format</label>
-        <select id="formatSel">
-          <option value="9:16" selected>9:16 Shorts / Reels</option>
-          <option value="4:5">4:5 Feed</option>
-          <option value="1:1">1:1 Square</option>
-          <option value="16:9">16:9 Wide</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="frameSel">Frame style</label>
-        <select id="frameSel">
-          <option value="fill" selected>Fill screen (crop)</option>
-          <option value="blur">Blur background</option>
-          <option value="fit">Fit full video</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="categorySel">Video category</label>
-        <select id="categorySel">
-          <option value="general" selected>General</option>
-          <option value="funny">Funny / Comedy</option>
-          <option value="horror">Horror Story</option>
-          <option value="gaming">Gaming</option>
-          <option value="podcast">Podcast / Talk</option>
-          <option value="islamic">Islamic</option>
-          <option value="sports">Sports</option>
-        </select>
-      </div>
-      <div>
-        <label class="field-label" for="qualitySel">Export quality</label>
-        <select id="qualitySel">
-          <option value="540">Fast 540p (light phone)</option>
-          <option value="720" selected>HD 720p</option>
-          <option value="1080">Full HD 1080p (slow)</option>
-        </select>
-      </div>
-    </div>
-
-    <label class="field-label">Caption on video</label>
-    <div class="chip-row" id="captionRow">
-      <button class="chip chip-on" data-caption="bold">Bold Yellow</button>
-      <button class="chip" data-caption="white">Clean White</button>
-      <button class="chip" data-caption="neon">Neon</button>
-      <button class="chip" data-caption="off">Off</button>
-    </div>
-
-    <div class="toggle-list">
-      <label class="toggle"><input type="checkbox" id="overlapToggle"><span>Allow overlapping clips (more clips from best parts)</span></label>
-      <label class="toggle"><input type="checkbox" id="watermarkToggle"><span>Show “Muhib Clips” watermark</span></label>
-      <label class="toggle"><input type="checkbox" id="sortToggle" checked><span>Best clip first (by score)</span></label>
-    </div>
-
-    <details class="advanced">
-      <summary>AI captions from speech (optional, free key)</summary>
-      <p class="hint">Paste your free AI caption key and clips get real spoken-word captions. The key is saved only in this browser, never in the website code. Works for videos up to 25 MB.</p>
-      <div class="link-row">
-        <input type="password" id="aiKeyInput" placeholder="Paste AI caption key" autocomplete="off">
-        <button class="btn btn-ghost" id="saveKeyBtn">Save</button>
-      </div>
-      <p class="hint" id="keyStatus"></p>
-    </details>
-  </section>
-
-  <!-- STEP 3 -->
-  <section class="card" id="stepGenerate">
-    <div class="step-head"><span class="step-num">3</span><h2>Generate clips</h2></div>
-    <button class="btn btn-main" id="generateBtn" disabled>
+    <button class="btn btn-main" id="generateBtn" disabled style="margin-top:14px">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
       Generate Clips
     </button>
@@ -167,7 +87,79 @@
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
       <p class="progress-text" id="progressText">Starting…</p>
     </div>
-    <p class="hint">Smart mode listens to the audio and watches scene changes to find the strongest moments. Everything runs on your phone — no upload, no waiting in a queue.</p>
+
+    <details class="advanced" id="moreSettings">
+      <summary>More settings (optional)</summary>
+      <div class="slider-block">
+        <div class="slider-head"><label for="clipLen">Exact clip length</label><span class="slider-val" id="clipLenVal">30 sec</span></div>
+        <input type="range" id="clipLen" min="10" max="90" step="5" value="30">
+      </div>
+      <label class="field-label">Clip style</label>
+      <div class="chip-row" id="modeRow">
+        <button class="chip chip-on" data-mode="smart">Smart AI moments</button>
+        <button class="chip" data-mode="energy">High energy</button>
+        <button class="chip" data-mode="scene">Scene change</button>
+        <button class="chip" data-mode="even">Even split</button>
+      </div>
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="formatSel">Format</label>
+          <select id="formatSel">
+            <option value="9:16" selected>9:16 Shorts / Reels</option>
+            <option value="4:5">4:5 Feed</option>
+            <option value="1:1">1:1 Square</option>
+            <option value="16:9">16:9 Wide</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="frameSel">Frame style</label>
+          <select id="frameSel">
+            <option value="fill" selected>Fill screen (crop)</option>
+            <option value="blur">Blur background</option>
+            <option value="fit">Fit full video</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="categorySel">Video category</label>
+          <select id="categorySel">
+            <option value="general" selected>General</option>
+            <option value="funny">Funny / Comedy</option>
+            <option value="horror">Horror Story</option>
+            <option value="gaming">Gaming</option>
+            <option value="podcast">Podcast / Talk</option>
+            <option value="islamic">Islamic</option>
+            <option value="sports">Sports</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="qualitySel">Export quality</label>
+          <select id="qualitySel">
+            <option value="540">Fast 540p (light phone)</option>
+            <option value="720" selected>HD 720p</option>
+            <option value="1080">Full HD 1080p (slow)</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">Caption on video</label>
+      <div class="chip-row" id="captionRow">
+        <button class="chip chip-on" data-caption="bold">Bold Yellow</button>
+        <button class="chip" data-caption="white">Clean White</button>
+        <button class="chip" data-caption="neon">Neon</button>
+        <button class="chip" data-caption="off">Off</button>
+      </div>
+      <div class="toggle-list">
+        <label class="toggle"><input type="checkbox" id="overlapToggle"><span>Allow overlapping clips (more clips from best parts)</span></label>
+        <label class="toggle"><input type="checkbox" id="watermarkToggle"><span>Show “Muhib Clips” watermark</span></label>
+        <label class="toggle"><input type="checkbox" id="sortToggle" checked><span>Best clip first (by score)</span></label>
+      </div>
+      <label class="field-label" for="aiKeyInput">AI captions from speech (optional free key)</label>
+      <p class="hint">Paste your free AI caption key and clips get real spoken-word captions. Saved only in this browser. Videos up to 25 MB.</p>
+      <div class="link-row" style="margin-top:10px">
+        <input type="password" id="aiKeyInput" placeholder="Paste AI caption key" autocomplete="off">
+        <button class="btn btn-ghost" id="saveKeyBtn">Save</button>
+      </div>
+      <p class="hint" id="keyStatus"></p>
+    </details>
   </section>
 
   <!-- RESULTS -->
