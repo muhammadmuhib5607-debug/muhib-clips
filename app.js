@@ -197,18 +197,67 @@ if (typeof document !== "undefined") {
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) loadFile(f);
   });
+  const LINK_API = "https://muhib-clips-api.onrender.com";
+  const SOCIAL_HOSTS = ["youtube.com", "youtu.be", "instagram.com", "facebook.com", "fb.watch", "tiktok.com", "x.com", "twitter.com", "vimeo.com", "dailymotion.com"];
+  function linkStatus(msg) { const el = $("linkStatus"); if (el) el.textContent = msg; }
+
   $("loadLinkBtn").addEventListener("click", async () => {
     const url = els.link.value.trim();
     if (!url) return toast("Paste a video link first");
-    toast("Loading video…");
+    let host = "";
+    try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return toast("That link does not look right"); }
+    const isSocial = SOCIAL_HOSTS.some(h => host === h || host.endsWith("." + h));
+    const btn = $("loadLinkBtn");
+    btn.disabled = true;
     try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("bad");
-      const blob = await res.blob();
-      if (!blob.type.startsWith("video")) throw new Error("notvideo");
-      loadFile(new File([blob], url.split("/").pop().split("?")[0] || "video.mp4", { type: blob.type }));
+      if (!isSocial) {
+        // Direct video file link (MP4 etc.)
+        linkStatus("Downloading video from link…");
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("bad");
+        const blob = await res.blob();
+        if (!blob.type.startsWith("video")) throw new Error("notvideo");
+        loadFile(new File([blob], url.split("/").pop().split("?")[0] || "video.mp4", { type: blob.type }));
+        linkStatus("Video ready below. Now choose clip settings.");
+        return;
+      }
+      // Social media link: resolver server fetches the video file.
+      linkStatus("Checking link… first time can take about a minute while the free server wakes up.");
+      const infoRes = await fetch(LINK_API + "/info", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const info = await infoRes.json().catch(() => ({}));
+      if (!infoRes.ok || !info.ok) throw new Error(info.error || "This link could not be fetched.");
+      if (info.tooLong) throw new Error("Video is longer than 2 hours. Use a shorter video or upload a part of it.");
+      linkStatus("Found: " + info.title + " (" + fmtTime(info.duration) + "). Downloading video…");
+      const dlRes = await fetch(LINK_API + "/download", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, quality: 720 })
+      });
+      if (!dlRes.ok) {
+        const err = await dlRes.json().catch(() => ({}));
+        throw new Error(err.error || "Download failed. Try again or upload the file.");
+      }
+      const total = Number(dlRes.headers.get("Content-Length")) || 0;
+      const reader = dlRes.body.getReader();
+      const chunks = []; let received = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); received += value.length;
+        linkStatus("Downloading video… " + fmtSize(received) + (total ? " of " + fmtSize(total) + " (" + Math.round(received / total * 100) + "%)" : ""));
+      }
+      const blob = new Blob(chunks, { type: "video/mp4" });
+      const safeName = (info.title || "video").replace(/[^A-Za-z0-9 _.-]+/g, "").slice(0, 60).trim() || "video";
+      loadFile(new File([blob], safeName + ".mp4", { type: "video/mp4" }));
+      linkStatus("Video downloaded: " + info.title + ". Now choose clip settings below.");
+      toast("Video ready from link");
     } catch (e) {
-      toast("That link could not be loaded. Use a direct MP4 link or upload the file.");
+      linkStatus(e.message || "That link could not be loaded.");
+      toast(e.message || "Link failed — upload the video file instead");
+    } finally {
+      btn.disabled = false;
     }
   });
 

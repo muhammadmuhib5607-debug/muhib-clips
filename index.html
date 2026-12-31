@@ -39,12 +39,12 @@
       <p class="drop-sub">or drop it here &middot; MP4, MOV, WEBM &middot; your video stays on your phone</p>
       <input type="file" id="fileInput" accept="video/*" hidden>
     </div>
-    <div class="or-row"><span>or paste a direct video link</span></div>
+    <div class="or-row"><span>or paste a social media video link</span></div>
     <div class="link-row">
-      <input type="url" id="linkInput" placeholder="https://example.com/video.mp4" inputmode="url">
-      <button class="btn btn-ghost" id="loadLinkBtn">Load</button>
+      <input type="url" id="linkInput" placeholder="YouTube / Instagram / Facebook / TikTok link" inputmode="url">
+      <button class="btn btn-ghost" id="loadLinkBtn">Fetch video</button>
     </div>
-    <p class="hint">Use videos you own or have permission to clip.</p>
+    <p class="hint" id="linkStatus">The video downloads here first, then clips are made. Only clip videos you own or have permission for.</p>
 
     <div id="videoInfo" class="video-info" hidden>
       <video id="mainVideo" controls playsinline preload="metadata"></video>
