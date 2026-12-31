@@ -502,8 +502,11 @@ if (typeof document !== "undefined") {
       });
       card.querySelector(".btn-copy").addEventListener("click", async () => {
         const text = clip.title + "\n" + (TAGS[$("categorySel").value] || TAGS.general);
-        try { await navigator.clipboard.writeText(text); toast("Title + hashtags copied"); }
-        catch (e) { toast(text); }
+        try {
+          if (window.MuhibNative && window.MuhibNative.copyText) window.MuhibNative.copyText(text);
+          else await navigator.clipboard.writeText(text);
+          toast("Title + hashtags copied");
+        } catch (e) { toast(text); }
       });
       card.querySelector(".btn-download").addEventListener("click", async e => {
         await exportClip(clip, i, card, e.currentTarget);
@@ -552,11 +555,8 @@ if (typeof document !== "undefined") {
       const blob = await recordClip(clip, p => { if (fill) fill.style.width = Math.round(p * 100) + "%"; });
       if (blob && !state.cancelExport) {
         const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "muhib-clip-" + (index + 1) + "-" + clip.score + "." + ext;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        const filename = "muhib-clip-" + (index + 1) + "-" + clip.score + "." + ext;
+        await saveBlob(blob, filename);
         toast("Clip " + (index + 1) + " downloaded (" + ext.toUpperCase() + ")");
       } else if (state.cancelExport) toast("Export cancelled");
     } catch (e) {
@@ -567,6 +567,32 @@ if (typeof document !== "undefined") {
       if (fill) fill.style.width = "0%";
       if (btn) { btn.disabled = false; btn.textContent = "Download clip"; btn.onclick = null; }
     }
+  }
+
+  /* Save an exported clip. Inside the Muhib Clips app the native bridge
+     writes it to the phone Downloads folder (a WebView cannot download
+     blob: links by itself); in a normal browser a normal download runs. */
+  async function saveBlob(blob, filename) {
+    if (window.MuhibNative && window.MuhibNative.saveChunk) {
+      const CHUNK = 384 * 1024;
+      const total = Math.max(1, Math.ceil(blob.size / CHUNK));
+      for (let i = 0; i < total; i++) {
+        const slice = blob.slice(i * CHUNK, (i + 1) * CHUNK);
+        const b64 = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result).split(",")[1] || "");
+          r.onerror = rej;
+          r.readAsDataURL(slice);
+        });
+        window.MuhibNative.saveChunk(filename, i, total, b64);
+      }
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
   function recordClip(clip, onProgress) {
